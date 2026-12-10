@@ -23,7 +23,7 @@
 
 **证据分级**：每条引用标注证据基础（元数据、摘要、摘录或全文）。题名相似不算核验通过，只有元数据的文献不作强支撑。查不到的论断列入 Could not verify，不补凑文献。
 
-**输出**：小请求直接给带引用的正文和文献列表。大任务可写成 `reference-match-report.md`，含正文、claim-reference 对照表、参考文献和检索记录。可按需输出 APA、GB/T 7714、Vancouver、IEEE 格式及 BibTeX/RIS。
+**输出**：小请求直接给带引用的正文和文献列表。大任务可写成 `reference-match-report.md`，含正文、claim-reference 对照表、参考文献和检索记录。可按需输出 APA、GB/T 7714、Vancouver、IEEE 格式及 BibTeX/RIS。若用于 Markdown / Pandoc / Obsidian 或对接 [Butterpaper](https://github.com/wst-ki/butterpaper) 转 Word / Zotero 活动域，可按需启用 `[@citekey]` 交付契约（正文插 `[@citekey]`、表内一文献一行、配套 `references.bib`），并用内置零依赖脚本 `scripts/check_citation_bundle.py` 做三方一致性自检。
 
 **人工确认**：超过 10 条论断、高风险论断（临床、安全、监管、政策）或批量修改时，先试跑 3–5 条，确认后继续；批量替换先给替换表。
 
@@ -72,7 +72,7 @@ cp -R ~/xiaoyu-skill/skills/academic-reference-matcher ~/.claude/skills/academic
 ## 限制
 
 - 不做开放式文献检索、主题查全、系统综述语料构建或 PRISMA 流程，也不用于一般事实核查和法律、新闻引用。
-- 不含搜索引擎、付费数据库和引用解析器，检索质量取决于宿主 agent 的工具和用户提供的文献。宿主不能联网时，只在用户提供的文献列表、PDF、Zotero 导出或检索结果中核实。
+- 不含搜索引擎、付费数据库和 Word / Zotero 渲染引擎，检索质量取决于宿主 agent 的工具和用户提供的文献。宿主不能联网时，只在用户提供的文献列表、PDF、Zotero 导出或检索结果中核实。如需从 `[@citekey]` 渲染带 Zotero 活动域的 `.docx`，可将本 skill 产出的正文、规划表与 `references.bib` 交由下游 Butterpaper（`bp`）处理。
 - 不绕过付费墙、验证码和登录墙；付费墙文献可留作候选。
 - 没有限定语料范围或可复现检索式时，不声称覆盖完整。
 - 期刊最终格式和高风险稿件仍需人工复核。
@@ -81,6 +81,8 @@ cp -R ~/xiaoyu-skill/skills/academic-reference-matcher ~/.claude/skills/academic
 
 - `SKILL.md`：主说明和触发规则。
 - `references/`：检索规划、来源选择、付费墙处理、证据评分、输出格式和审计模板。
+- `scripts/`：零第三方依赖的 `[@citekey]` / 规划表 / `.bib` 三方一致性校验脚本（`check_citation_bundle.py`）。
+- `tests/`：校验脚本的 `unittest` 单元测试。
 - `examples/`：请求示例。
 - `agents/openai.yaml`：显示名、简介和默认提示词。
 
@@ -100,7 +102,7 @@ npx skills add keros68/xiaoyu-skill --skill academic-reference-matcher -g
 Use $academic-reference-matcher to find and verify scholarly references for this paragraph.
 ```
 
-Format does no new search; requests with more than 10 claims run a 3–5-claim sample first. It is not for open-ended literature discovery or systematic reviews, and does not bypass paywalls, CAPTCHAs, or login walls.
+Format does no new search; requests with more than 10 claims run a 3–5-claim sample first. For Markdown/Pandoc/Obsidian or downstream [Butterpaper](https://github.com/wst-ki/butterpaper) Word/Zotero workflows, request the optional `[@citekey]` bundle (`references.bib` + one-citekey-per-row table) and verify alignment with `scripts/check_citation_bundle.py` (Python 3.9+ standard library only). It is not for open-ended literature discovery or systematic reviews, and does not bypass paywalls, CAPTCHAs, or login walls.
 
 ## License
 

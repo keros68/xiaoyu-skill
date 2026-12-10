@@ -73,6 +73,8 @@ Capture bibliographic identity, stable locator, evidence basis, and a one-senten
 
 For small tasks, return cited text or the requested narrow result plus references. Use the file bundle and table contracts in [output formats](references/output-formats.md) for Standard+ or requested exports.
 
+When the user requests Markdown, Pandoc, Obsidian, or Butterpaper `[@citekey]` deliverables (or BibTeX-linked text), follow the Citekey Bundle contract in [output formats](references/output-formats.md): emit `[@citekey]` in body text, put one `citekey` per row in the table (`-` for unverified rows), and write matching `references.bib`. If Python is available, run `scripts/check_citation_bundle.py` before finishing and resolve any reported errors.
+
 For Standard, Deep, or Audit work, read [search audit](references/search-audit.md) and include its compact source-status table. Record each route as `attempted`, `succeeded`, `partial`, or `skipped` with a reason.
 
 Distinguish `no direct match found after a completed search` from `search failed` or `access/tool limited`; neither may be presented as the other.
@@ -86,7 +88,8 @@ Distinguish `no direct match found after a completed search` from `search failed
 - [verification rubric](references/verification-rubric.md) — sole source for evidence tiers, scores, and confidence.
 - [output formats](references/output-formats.md) — sole source for report, table, export, and style contracts.
 - [search audit](references/search-audit.md) — audit scope, source status, rejection, and stopping records.
+- `scripts/check_citation_bundle.py` — zero-dependency consistency check across body `[@citekey]`, `citekey` table, and `.bib`.
 
 ## Limits
 
-The skill has no built-in database, paid access, or parser. Do not bypass paywalls, CAPTCHA, login walls, or authorization. If no search access exists, request user-provided PDFs, bibliography, DOI list, library export, or search results and verify only that material. Final journal-specific formatting and high-stakes manuscript decisions need human review.
+The skill has no built-in bibliographic database, paid access, or Word/Zotero renderer. Do not bypass paywalls, CAPTCHA, login walls, or authorization. If no search access exists, request user-provided PDFs, bibliography, DOI list, library export, or search results and verify only that material. Final journal-specific formatting and high-stakes manuscript decisions need human review.

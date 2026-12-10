@@ -18,6 +18,7 @@ Optional files when requested:
 - `references-ieee.md`
 - `references.bib`
 - `references.ris`
+- `cited-text.md` and `literature-matrix.md` (when delivering split files for Pandoc / Obsidian / Butterpaper workflows)
 
 Keep chat output short: list the created files, summarize the strongest matches, and mention unverified claims or access limits. Do not paste the whole report in chat when the file exists.
 
@@ -126,3 +127,46 @@ For Deep or Audit tasks, include segment IDs. The sole source for search-audit s
 
 | Segment | Claim | Query families | Accepted reference | Evidence basis | Confidence | Notes |
 |---|---|---|---|---|---|---|
+
+## Citekey Bundle (Markdown / Pandoc / Butterpaper)
+
+Keep the default author-year behavior unless the user asks for `[@citekey]`, Pandoc/Obsidian Markdown, BibTeX-linked drafts, or downstream Word/Zotero handoff (such as Butterpaper).
+
+### Rules
+
+1. **Inline syntax**: use Pandoc citekeys in body text (`[@smith2024reproducible]`, `[@key1; @key2]`, or `[-@key]` when the author is named in prose).
+2. **Deterministic citekey format**: prefer lowercase ASCII keys (`firstauthorYYYYkeyword`, e.g., `smith2024reproducible`; disambiguate collisions with `a`/`b` or a distinct keyword). Never mix case variants for the same key.
+3. **One citekey per table row**: add a `citekey` column to the Claim-Reference Table (or standalone `literature-matrix.md` / `00-文献规划表.md`). If one segment cites multiple papers, write one row per paper reusing the same `Segment` ID. Use `-` in the `citekey` cell for unverified or placeholder rows; never pack `@key1; @key2` into one cell.
+4. **BibTeX alignment**: emit every accepted key in `references.bib` (or an embedded ```` ```bibtex ```` block for small bundles) with no duplicate keys, no case conflicts, and no placeholder values (`TBD`, `TODO`, `???`).
+
+```markdown
+| Segment | Claim | citekey | Accepted reference | Evidence basis | Confidence | Notes |
+|---|---|---|---|---|---|---|
+| S001 | Deterministic pipelines reduce rework | `@smith2024reproducible` | Smith & Lee (2024), DOI: 10.1000/j.jor.2024.001 | Fulltext-supported | High | Direct support |
+| S001 | Live fields aid revision | `@chen2025live` | Chen (2025), Proc. DocEng | Abstract-supported | Medium | Scope matches |
+| S002 | Unverified claim | `-` | — | — | — | Listed in Could Not Verify |
+```
+
+### Deterministic Verification (`scripts/check_citation_bundle.py`)
+
+When Python 3.9+ is available, run the bundled zero-dependency checker before delivering a citekey bundle:
+
+```bash
+# Single-report mode (reads ## Copy-Ready Cited Text, citekey table, and external or embedded BibTeX)
+python scripts/check_citation_bundle.py --report reference-match-report.md --bib references.bib
+
+# Split-file / Butterpaper mode (repeatable --text and --bib)
+python scripts/check_citation_bundle.py --text 01-引言.md --matrix 00-文献规划表.md --bib references.bib --strict
+```
+
+Use `--json` for machine-readable output. Fix all hard errors (`cited_missing_in_bib`, `table_missing_in_bib`, `cited_not_in_table`, `duplicate_bib_keys`, `case_conflict_bib_keys`, `invalid_table_citekeys`) before returning the bundle.
+
+### Optional Downstream Handoff (Butterpaper)
+
+This skill does not bundle `pandoc`, Zotero Local API calls, or DOCX rendering. If the user wants a formatted Word document or live Zotero fields and has [Butterpaper](https://github.com/wst-ki/butterpaper) (`bp`) installed, the split-file bundle (`cited-text.md` / chapter `.md`, `literature-matrix.md` or `00-文献规划表.md`, and `references.bib`) can be handed off directly:
+
+```bash
+bp matrix check 00-总控.md --matrix literature-matrix.md --bib references.bib
+bp build 00-总控.md --plain          # offline static DOCX
+bp build 00-总控.md --zotero-live    # live Zotero fields (requires Zotero + Better BibTeX)
+```

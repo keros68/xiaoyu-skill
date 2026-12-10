@@ -52,6 +52,20 @@ Use $academic-reference-matcher in Format mode. Convert these known references t
 [paste references]
 ```
 
+## Pandoc Citekey Bundle For Markdown / Butterpaper
+
+```text
+Use $academic-reference-matcher in Add mode. Match scholarly references to this Markdown draft using Pandoc [@citekey] syntax, include a `citekey` column (one paper per row) in the Claim-Reference Table, export `references.bib`, and run `scripts/check_citation_bundle.py` to verify consistency.
+
+[paste Markdown paragraph or section]
+```
+
+Expected behavior:
+
+- insert `[@citekey]` inline citations without changing claim meaning;
+- keep one single citekey per table row (`-` for unverified claims) so the table is directly compatible with `check_citation_bundle.py` and Butterpaper's `bp matrix check`;
+- verify text, table, and `references.bib` consistency before delivery.
+
 ## Extract Claims Only
 
 ```text
