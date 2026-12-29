@@ -23,3 +23,5 @@ jobs:
         working-directory: skills/sci-select
       - run: python -m pytest scripts/test_cugb_format_tools.py -q
         working-directory: skills/cugb-doctoral-thesis-format
+      - run: python -m pytest tests/test_check_citation_bundle.py -q
+        working-directory: skills/academic-reference-matcher
